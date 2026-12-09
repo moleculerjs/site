@@ -693,6 +693,41 @@ broker.createService({
 });
 ```
 
+### Version only selected endpoints
+
+Use route prefixes to version the HTTP URLs independently of the service schema's [`version`](services.html#Name-amp-Version). In this example, one `posts` service defines the `get`, `getV2` and `list` actions. The two versions of the detail endpoint use the same path after the prefix, and the list endpoint stays unversioned.
+
+```js
+broker.createService({
+    mixins: [ApiService],
+
+    settings: {
+        routes: [
+            {
+                path: "/v1",
+                mappingPolicy: "restrict",
+                aliases: { "GET posts/:id": "posts.get" },
+                bodyParsers: { json: true }
+            },
+            {
+                path: "/v2",
+                mappingPolicy: "restrict",
+                aliases: { "GET posts/:id": "posts.getV2" },
+                bodyParsers: { json: true }
+            },
+            {
+                path: "/",
+                mappingPolicy: "restrict",
+                aliases: { "GET posts": "posts.list" },
+                bodyParsers: { json: true }
+            }
+        ]
+    }
+});
+```
+
+`GET /v1/posts/42` calls `posts.get`, `GET /v2/posts/42` calls `posts.getV2`, and `GET /posts` calls `posts.list`.
+
 ## Response type & status code
 When the response is received from an action handler, the API gateway detects the type of response and set the `Content-Type` in the `res` headers. The status code is `200` by default. Of course you can overwrite these values, moreover, you can define custom response headers, too.
 
